@@ -1,0 +1,36 @@
+rules_version = '2';
+
+// كل مستخدم يقرأ ويكتب بياناته فقط تحت users/{uid}، وأي شيء ثاني مقفول
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly([
+             'carName', 'model', 'year', 'engine', 'plate', 'startDate', 'startKm',
+             'currentKm', 'kmLog', 'severe', 'overrides', 'notify', 'updatedAt', 'createdAt'
+           ]);
+
+      match /invoices/{invoiceId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.date is string
+          && request.resource.data.total is number
+          && request.resource.data.total >= 0
+          && request.resource.data.items is list
+          && request.resource.data.items.size() <= 100
+          && (!('rawText' in request.resource.data) || request.resource.data.rawText.size() <= 20000);
+      }
+    }
+
+    // أي مسار ثاني ممنوع
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
