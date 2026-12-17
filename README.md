@@ -90,3 +90,8 @@ python -m http.server 8080
 - `js/garage3d.js`: نفس كراج v14 لكن على المجسم: تلف بإصبعك فوق وتحت ويمين ويسار، الرافعة ترفع السيارة لتحت، السقف ينشال للمقصورة.
 - `tools/bake3d`: يبني المجسم (حقل مسافات + surface nets + meshoptimizer). `cd tools/bake3d && npm i meshoptimizer@0.22 && mkdir -p out && node bake.mjs`.
 - إذا الجهاز ما يدعم WebGL يرجع للعرض من فوق (garage.js).
+
+## v17: سيارة كرتونية مرخّصة
+- المجسم الحالي: Kenney Car Kit (sedan.glb)، رخصة CC0 (assets/3d/kenney/License.txt)، شكراً لـ Kenney (www.kenney.nl).
+- `js/car3d.js` يقرأ الـ GLB بنفسه، يمطّه لمقاس الإلنترا، يقسم البودي كبوت وشنطة، ويلوّن البودي بلونك.
+- المجسم المبني من الصفر (v16) أدواته في tools/bake3d بس ما عاد مستخدم.

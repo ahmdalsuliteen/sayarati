@@ -6,7 +6,9 @@
 import * as T from '../vendor/three-bundle.js';
 
 const L = 4.62;
-const WH = { fx: 0.93, rx: 3.63, cz: 0.317, r: 0.317, track: 0.785 };
+const WH = { fx: 1.07, rx: 3.46, cz: 0.333, r: 0.333, track: 0.68 };
+// مجسم Kenney Car Kit (CC0): التحويل لمقاس الإلنترا
+const KS = { l: 4.62 / 2.55, w: 1.8 / 1.5, h: 1.44 / 1.3 };
 // إحداثيات السيارة (x من الصدام الأمامي للخلف، y يمين، z فوق) إلى إحداثيات المشهد
 const V = (x, y, z) => new T.Vector3(L / 2 - x, z, y);
 const isMobile = matchMedia('(pointer: coarse)').matches || innerWidth < 700;
@@ -229,6 +231,75 @@ function bodyMaterial(atlas, U, G = { value: 0 }) {
 }
 
 // ---------------------------------------------------------------------
+// قراءة ملف GLB (بدون مكتبات إضافية)
+// ---------------------------------------------------------------------
+async function loadGLB(url) {
+  const buf = await (await fetch(url)).arrayBuffer(); const dv = new DataView(buf);
+  const jl = dv.getUint32(12, true); const J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jl)));
+  const bo = 20 + jl + 8;
+  const acc = i => { const a = J.accessors[i], bv = J.bufferViews[a.bufferView]; const C = { 5126: Float32Array, 5123: Uint16Array, 5125: Uint32Array, 5121: Uint8Array }[a.componentType]; const n = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[a.type]; return new C(buf.slice(bo + (bv.byteOffset || 0) + (a.byteOffset || 0), bo + (bv.byteOffset || 0) + (a.byteOffset || 0) + a.count * n * C.BYTES_PER_ELEMENT)); };
+  const im = J.images[0];
+  const blob = await (await fetch(url.replace(/[^/]+$/, '') + im.uri)).blob();
+  const bmp = await createImageBitmap(blob);
+  const tex = new T.Texture(bmp); tex.flipY = false; tex.colorSpace = T.SRGBColorSpace; tex.magFilter = T.NearestFilter; tex.minFilter = T.NearestFilter; tex.needsUpdate = true;
+  const nodes = {};
+  for (const n of J.nodes) {
+    const p = J.meshes[n.mesh].primitives[0], t = n.translation || [0, 0, 0];
+    const P = acc(p.attributes.POSITION), N = acc(p.attributes.NORMAL), UV = acc(p.attributes.TEXCOORD_0);
+    nodes[n.name] = { P, N, UV, I: acc(p.indices), t };
+  }
+  return { nodes, tex };
+}
+// من إحداثيات Kenney إلى المشهد (الأمام +X، الطول ممطوط لمقاس الإلنترا)
+function toScene(P, N, t, sc = KS) {
+  const n = P.length / 3, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const kx = P[3 * i] + t[0], ky = P[3 * i + 1] + t[1], kz = P[3 * i + 2] + t[2];
+    pos[3 * i] = (kz + .025) * sc.l; pos[3 * i + 1] = ky * sc.h; pos[3 * i + 2] = -kx * sc.w;
+    const nx = N[3 * i] / sc.w, ny = N[3 * i + 1] / sc.h, nz = N[3 * i + 2] / sc.l, l = Math.hypot(nx, ny, nz) || 1;
+    nor[3 * i] = nz / l; nor[3 * i + 1] = ny / l; nor[3 * i + 2] = -nx / l;
+  }
+  return { pos, nor };
+}
+function toyMaterial(tex, U, G = { value: 0 }) {
+  const m = new T.MeshStandardMaterial({ map: tex, roughness: .55, metalness: .05, side: T.DoubleSide, envMapIntensity: .9 });
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, { uPaint: U.paint, uSee: U.see, uHead: U.head, uTail: U.tail, uGlow: G, uGlowCol: U.glowCol, uT: U.time, uSpot: U.spot });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCar; varying vec3 vCN;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvCar = vec3(${(L / 2).toFixed(3)} - position.x, position.z, position.y); vCN = vec3(-normal.x, normal.z, normal.y);`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+        uniform vec3 uPaint, uGlowCol; uniform float uSee, uHead, uTail, uGlow, uT; uniform vec4 uSpot;
+        varying vec3 vCar; varying vec3 vCN; float kPaint, kGlass, kHead, kTail;`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        vec3 c = diffuseColor.rgb;
+        float back = gl_FrontFacing ? 0.0 : 1.0;
+        if (uSee > .5 && vCar.z > .9 && vCar.x > 1.4 && vCar.x < 3.75) discard;
+        bool rearF = vCN.x > .5 && vCar.x > 4.2, frontF = vCN.x < -.5 && vCar.x < .45;
+        kPaint = (c.r > .45 && c.g < .3 && c.b < .25 && !rearF) ? 1.0 : 0.0;
+        kTail = (c.r > .45 && c.g < .35 && rearF) ? 1.0 : 0.0;
+        kHead = (c.r > .6 && c.g > .45 && c.b < .3) ? 1.0 : 0.0;
+        kGlass = (c.r > .6 && c.g > .6 && c.b > .6 && kHead < .5) ? 1.0 : 0.0;
+        if (frontF && c.r > .7 && c.g > .7) { kHead = 1.0; kGlass = 0.0; }
+        float sh = clamp(dot(c, vec3(.3, .59, .11)) / .3, .75, 1.2);
+        diffuseColor.rgb = mix(c, uPaint * sh, kPaint);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.035, .045, .06), kGlass);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.06, .065, .075), back);`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = mix(mix(.6, .28, kPaint), .06, kGlass);`)
+      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+        metalnessFactor = mix(mix(.05, .45, kPaint), .3, kGlass) * (1.0 - back);`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        totalEmissiveRadiance += vec3(1.0, .95, .8) * kHead * (.25 + 2.5 * uHead) + vec3(1.0, .1, .12) * kTail * (.25 + 2.2 * uTail);
+        float pulse = .55 + .45 * sin(uT * 5.0);
+        totalEmissiveRadiance += uGlowCol * uGlow * pulse * .6 * (1.0 - back);
+        float sp = 1.0 - smoothstep(uSpot.w * .6, uSpot.w, length(vCar - uSpot.xyz));
+        totalEmissiveRadiance += uGlowCol * sp * pulse * step(.001, uSpot.w);`);
+  };
+  m.customProgramCacheKey = () => 'toy3d';
+  return m;
+}
+
+// ---------------------------------------------------------------------
 // أدوات صغيرة لبناء القطع
 // ---------------------------------------------------------------------
 const MATS = {};
@@ -364,12 +435,12 @@ function buildParts(S) {
   for (const [x, front] of [[WH.fx, 1], [WH.rx, 0]]) for (const s of [1, -1]) {
     const pivot = new T.Group(); pivot.position.copy(V(x, s * WH.track, WH.cz));
     const steer = new T.Group(); pivot.add(steer);
-    const w = makeWheel(s); steer.add(w);
-    const br = makeBrake(s, front); steer.add(br);
+    const w = S.makeWheel(s); steer.add(w);
+    const br = makeBrake(s, front); br.scale.setScalar(.85); steer.add(br);
     wheels.push({ pivot, steer, w, br, s, front, x });
     add(front ? 'frontWheel' : 'rearWheel', pivot); add(front ? 'frontBrake' : 'rearWheel', br);
-    if (front) { add('frontSusp', spring(x, s * .66)); add('cv', tube([[x, s * .1, .36], [x, s * .4, .33], [x, s * .66, .32]], .018, 'steel', 10), mesh(new T.CylinderGeometry(.04, .02, .1, 14), 'rubber', V(x, s * .58, .32), [Math.PI / 2, 0, 0])); }
-    else add('rearWheel', spring(x, s * .62));
+    if (front) { add('frontSusp', spring(x, s * .42)); add('cv', tube([[x, s * .1, .36], [x, s * .3, .34], [x, s * .45, .333]], .018, 'steel', 10), mesh(new T.CylinderGeometry(.04, .02, .1, 14), 'rubber', V(x, s * .38, .34), [Math.PI / 2, 0, 0])); }
+    else add('rearWheel', spring(x, s * .42));
   }
   S.wheels = wheels;
   // داخل السيارة
@@ -416,8 +487,7 @@ const COMP_VIEW = {
 // المشهد
 // ---------------------------------------------------------------------
 export async function createCar3D(host, opts = {}) {
-  const meta = await (await fetch('assets/3d/elantra.json?v=16')).json();
-  const bin = await (await fetch('assets/3d/elantra.bin?v=16')).arrayBuffer();
+  const kit = await loadGLB('assets/3d/kenney/sedan.glb?v=17');
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
@@ -434,36 +504,49 @@ export async function createCar3D(host, opts = {}) {
   const camera = new T.PerspectiveCamera(32, 1, .05, 60);
 
   const U = { paint: { value: new T.Color(opts.color || '#e9ecf0') }, see: { value: 0 }, head: { value: 0 }, tail: { value: 0 }, spot: { value: new T.Vector4(0, 0, 0, 0) }, glowCol: { value: new T.Color('#38bdf8') }, time: { value: 0 } };
-  const atlas = buildAtlas();
-  const bodyMat = bodyMaterial(atlas, U); const glowU = {};
+  const toyMat = toyMaterial(kit.tex, U); const glowU = {};
+  const bodyMat = toyMat;
   const S = { anim: [], state: {}, wheels: [] };
-
-  // الهيكل والأجزاء اللي تنفتح
   const car = new T.Group(); scene.add(car);
-  const lift = new T.Group(); car.add(lift); // يرتفع على الرافعة
-  const pieces = {};
-  for (const p of meta.pieces) {
-    const q = new Uint16Array(bin, p.op, p.nv * 3), nb = new Int8Array(bin, p.on, p.nv * 4);
-    const pos = new Float32Array(p.nv * 3), nor = new Float32Array(p.nv * 3), am = new Float32Array(p.nv);
-    const pv = p.pivot ? p.pivot : [0, 0, 0];
-    for (let v = 0; v < p.nv; v++) {
-      const x = p.min[0] + q[3 * v] / 65535 * (p.max[0] - p.min[0]), y = p.min[1] + q[3 * v + 1] / 65535 * (p.max[1] - p.min[1]), z = p.min[2] + q[3 * v + 2] / 65535 * (p.max[2] - p.min[2]);
-      pos[3 * v] = L / 2 - x; pos[3 * v + 1] = z; pos[3 * v + 2] = y;
-      nor[3 * v] = -nb[4 * v] / 127; nor[3 * v + 1] = nb[4 * v + 2] / 127; nor[3 * v + 2] = nb[4 * v + 1] / 127; am[v] = nb[4 * v + 3] / 127;
-    }
-    const g = new T.BufferGeometry();
-    g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('aMat', new T.BufferAttribute(am, 1));
-    g.setIndex(new T.BufferAttribute(p.big ? new Uint32Array(bin, p.oi, p.ni) : new Uint16Array(bin, p.oi, p.ni), 1));
-    glowU[p.name] = { value: 0 };
-    const m = new T.Mesh(g, p.name === 'body' ? bodyMat : bodyMaterial(atlas, U, glowU[p.name])); m.name = p.name;
-    const holder = new T.Group();
-    if (p.pivot) { const P = V(...pv); holder.position.copy(P); m.position.copy(P).multiplyScalar(-1); }
-    holder.add(m); lift.add(holder); pieces[p.name] = holder; m.userData.piece = p.name;
+  const lift = new T.Group(); car.add(lift);
+  // البودي: نقسمه كبوت وشنطة وباقي
+  const B = kit.nodes.body, sb = toScene(B.P, B.N, B.t);
+  const UVb = B.UV;
+  const parts = { body: [], hood: [], trunk: [] };
+  const vx = i => L / 2 - sb.pos[3 * i], vz = i => sb.pos[3 * i + 1], vy = i => sb.pos[3 * i + 2];
+  for (let f = 0; f < B.I.length; f += 3) {
+    const ids = [B.I[f], B.I[f + 1], B.I[f + 2]];
+    const xs = ids.map(vx), zs = ids.map(vz), ys = ids.map(vy).map(Math.abs);
+    const ny = (() => { const [a, b, c] = ids.map(i => new T.Vector3().fromArray(sb.pos, 3 * i)); return new T.Vector3().subVectors(b, a).cross(new T.Vector3().subVectors(c, a)).normalize().y; })();
+    const top = ny > .35, inner = Math.max(...ys) < .76;
+    let k = 'body';
+    if (top && inner && Math.max(...xs) < 1.42 && Math.min(...zs) > .6) k = 'hood';
+    else if (top && inner && Math.min(...xs) > 3.62 && Math.min(...zs) > .6) k = 'trunk';
+    parts[k].push(...ids);
   }
-  // الشنطة والكبوت من تحت: عزل رمادي
-  // المرايا جزء من الأبواب. زعنفة الأنتين:
-  const fin = new T.Mesh(new T.SphereGeometry(.05, 16, 10), mat('gloss')); fin.scale.set(1.8, .9, .5); fin.position.copy(V(3.30, 0, 1.40)); lift.add(fin);
-
+  const pieces = {};
+  const PIV = { hood: [1.42, 0, .9], trunk: [3.62, 0, .88] };
+  for (const k in parts) {
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(sb.pos, 3)); g.setAttribute('normal', new T.BufferAttribute(sb.nor, 3)); g.setAttribute('uv', new T.BufferAttribute(UVb, 2));
+    g.setIndex(parts[k]);
+    glowU[k] = { value: 0 };
+    const m = new T.Mesh(g, k === 'body' ? toyMat : toyMaterial(kit.tex, U, glowU[k])); m.name = k; m.userData.piece = k;
+    const holder = new T.Group();
+    if (PIV[k]) { const P = V(...PIV[k]); holder.position.copy(P); m.position.copy(P).multiplyScalar(-1); }
+    holder.add(m); lift.add(holder); pieces[k] = holder;
+  }
+  for (const k of ['doorFR', 'doorFL', 'doorRR', 'doorRL']) pieces[k] = new T.Group();
+  // الكفرات من نفس المجسم
+  const WN = kit.nodes['wheel-front-left'];
+  S.makeWheel = side => {
+    const sw = toScene(WN.P, WN.N, [0, 0, 0], { l: 1.11, w: 1.11, h: 1.11 });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(sw.pos, 3)); g.setAttribute('normal', new T.BufferAttribute(sw.nor, 3)); g.setAttribute('uv', new T.BufferAttribute(WN.UV, 2)); g.setIndex(new T.BufferAttribute(WN.I, 1));
+    g.translate(-.025 * 1.11, -.3 * 1.11 + .0, 0); g.computeBoundingBox(); const bb = g.boundingBox; g.translate(0, -(bb.min.y + bb.max.y) / 2, -(bb.min.z + bb.max.z) / 2);
+    const o = new T.Mesh(g, new T.MeshStandardMaterial({ map: kit.tex, roughness: .6, metalness: .1 }));
+    if (side > 0) o.rotation.y = Math.PI;
+    const grp = new T.Group(); grp.add(o); return grp;
+  };
   const comps = buildParts(S);
   for (const k in comps) lift.add(comps[k]);
   S.wheels.forEach(w => { w.base = w.pivot.position.clone(); });
@@ -540,7 +623,7 @@ export async function createCar3D(host, opts = {}) {
     pieces.hood.rotation.z = 1.0 * b('hood');
     pieces.trunk.rotation.z = -1.05 * b('trunk');
     const dd = b('doors');
-    pieces.doorFR.rotation.y = 1.05 * dd; pieces.doorFL.rotation.y = -1.05 * dd;
+    pieces.doorFR.rotation.y = 0 * dd; pieces.doorFL.rotation.y = -1.05 * dd;
     pieces.doorRR.rotation.y = .95 * Math.max(0, Math.min(1, dd * 1.1 - .1)); pieces.doorRL.rotation.y = -.95 * Math.max(0, Math.min(1, dd * 1.1 - .1));
     lift.position.y = 1.15 * e('lift');
     const wo = b('wheels');

@@ -95,7 +95,7 @@ function finish(pos, idx, f) {
       const gp = grad(f, x, y, z, 0.0015);
       if (gp[0] * ax + gp[1] * ay + gp[2] * az > 0.85 && gp[0] * sx + gp[1] * sy + gp[2] * sz > 0.9) { sx = gp[0]; sy = gp[1]; sz = gp[2]; }
       const go = grad(outer, x, y, z);
-      const ext = Math.abs(outer(x, y, z)) < 0.005 && (ax * go[0] + ay * go[1] + az * go[2]) > 0.6 ? 0 : 1;
+      const ext = Math.abs(outer(x, y, z)) < 0.007 && (ax * go[0] + ay * go[1] + az * go[2]) > 0.15 ? 0 : 1;
       const key = v + ':' + Math.round(sx * 20) + ',' + Math.round(sy * 20) + ',' + Math.round(sz * 20) + ':' + ext;
       let o = map.get(key);
       if (o === undefined) { o = outP.length / 3; map.set(key, o); outP.push(x, y, z); outN.push(sx, sy, sz); outM.push(ext); }

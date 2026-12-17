@@ -2,7 +2,7 @@
 // النترا من فوق: رسمة SVG بطبقات (كبوت، شنطة، أبواب، كفرات، داخلية، أسفل السيارة)
 // المقدمة فوق. إحداثيات: عرض 400 وطول 1000، والسيارة من 20 إلى 380 عرض ومن 40 إلى 961 طول.
 // =====================================================================
-import { bayDefs, bayArt as bayArt2 } from './bayart.js?v=16';
+import { bayDefs, bayArt as bayArt2 } from './bayart.js?v=17';
 const f = n => Math.round(n * 10) / 10;
 function cr(pts, closed = true) {
   const n = pts.length, P = i => pts[(i + n) % n];

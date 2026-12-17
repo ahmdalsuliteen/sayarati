@@ -3,9 +3,9 @@
 // 6 مناطق، كل منطقة لها حركتها: الكبوت ينفتح، الشنطة، الأبواب، الكفرات تطلع،
 // السيارة ترتفع على الرافعة وتشوف تحتها، الأنوار تشتغل. وكل قطعة تغوص لها الكاميرا.
 // =====================================================================
-import { ensureDefs, applyPaint, CAR_COLORS, carColor, drawComp } from './elantra.js?v=16';
-import { COMPONENTS, JOB } from './studiodata.js?v=16';
-import { createCar3D, ANCHOR } from './car3d.js?v=16';
+import { ensureDefs, applyPaint, CAR_COLORS, carColor, drawComp } from './elantra.js?v=17';
+import { COMPONENTS, JOB } from './studiodata.js?v=17';
+import { createCar3D, ANCHOR } from './car3d.js?v=17';
 import { play, haptic, prefs } from './fx.js';
 
 const ORD = { overdue: 0, urgent: 1, soon: 2, ok: 3, none: 4 };
