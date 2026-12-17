@@ -11,8 +11,8 @@ import { LIGHTS, LIGHT_SVG, SOUNDS, SIGN_GROUPS, DRIVING, LEVELS, LEVEL_ORDER, s
 import { Sfx } from './sfx.js';
 import { EXTERIOR } from './realdata.js';
 import { PART_PHOTOS } from './partphotos.js';
-import { carSVG as elCarSVG, ensureDefs } from './elantra.js?v=13';
-import { AREA_PIN } from './studiodata.js?v=13';
+import { ensureDefs } from './elantra.js?v=14';
+import { topCarSVG } from './topcar.js?v=14';
 import { initFX, afterRender, sheetOpened, sheetClosed, toastFx, haptic, play, burst } from './fx.js';
 const SFX = new Sfx();
 
@@ -351,15 +351,11 @@ function renderHome() {
       <div class="col">
         ${nextCheckCard()}
         <section class="block car-stage">
-          <div class="block-head"><h2>${icon('car')} استعرض سيارتك</h2><button class="btn primary sm xp-open" data-explore>${icon('refresh')} لف حولها</button></div>
+          <div class="block-head"><h2>${icon('car')} استعرض سيارتك</h2><button class="btn primary sm xp-open" data-explore>${icon('car')} افتحها</button></div>
           <div class="stage3d" data-explore-stage>
             <div class="st-light"></div>
-            <div class="st-carbox el-home">
-              <div class="st-floor"><i></i></div>
-              ${elCarSVG({ vb: `${HOME_VB.join(' ')}` })}
-              ${Object.keys(AREA_PIN).map((a, i) => { const st = areaStatuses(rows)[a]; const [x, y] = AREA_PIN[a]; return `<button class="hotspot st-spot st-${st}" data-area="${a}" style="left:${((x - HOME_VB[0]) / HOME_VB[2] * 100).toFixed(1)}%;top:${((y - HOME_VB[1]) / HOME_VB[3] * 100).toFixed(1)}%;--i:${i}" aria-label="${AREAS[a].name}"><i></i><span>${icon(AREAS[a].icon)}</span></button>`; }).join('')}
-            </div>
-            <button class="st-cta" data-explore>${icon('refresh')}<span>لف حول سيارتك</span></button>
+            <div class="gh-car">${topCarSVG({ full: false, cls: 'gh-svg' })}</div>
+            <button class="st-cta" data-explore>${icon('refresh')}<span>ادخل سيارتك</span></button>
           </div>
           <div class="area-chips">${Object.entries(AREAS).map(([k, a], i) => {
             const st = areaStatuses(rows)[k];
@@ -916,7 +912,7 @@ function renderSettings() {
     </section>
 
     <button class="btn ghost block danger-text" id="logout">${icon('logout')} تسجيل الخروج</button>
-    <p class="muted small center">سيارتي · نسخة 13</p>
+    <p class="muted small center">سيارتي · نسخة 14</p>
   </div>`;
 }
 
@@ -1360,7 +1356,6 @@ function maybeNotify(n) {
 }
 
 // صورة المجسم في الرئيسية (بنفس لون السيارة المختار) ومواقع النقاط عليها
-const HOME_VB = [60, 228, 1120, 420];
 
 // استكشاف ثلاثي الأبعاد (مجسم النترا المبني من الصور) + عارض الصور الحقيقية
 let XP = null;
@@ -1386,8 +1381,8 @@ async function openExplore3D(area = null) {
   if (XP) return;
   XP = { loading: true };
   try {
-    const mod = await import('./studio.js?v=13');
-    XP = mod.openStudio({
+    const mod = await import('./garage.js?v=14');
+    XP = mod.openGarage({
       rows: S.rows, areas: AREAS, icon, statusLabel: STATUS_LABEL, intervalText, remainText,
       openPart: id => partSheet(id), quickLog: id => quickLog(id),
       onClose: () => { XP = null; }
