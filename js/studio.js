@@ -4,8 +4,8 @@
 // - اختار قطعة: الكاميرا تغوص لمكانها بالضبط، وتطلع بطاقة فيها رسمة متحركة للقطعة،
 //   اسمها، وش فايدتها، كيف تشتغل، ومتى تتغير وكم باقي لها.
 // =====================================================================
-import { carSVG, ensureDefs, applyPaint, CAR_COLORS, carColor, drawComp, WHEEL_F, WHEEL_R, HOOD_PIVOT, TRUNK_PIVOT } from './elantra.js?v=15';
-import { COMPONENTS, JOB, AREA_VIEW, AREA_PIN } from './studiodata.js?v=15';
+import { carSVG, ensureDefs, applyPaint, CAR_COLORS, carColor, drawComp, WHEEL_F, WHEEL_R, HOOD_PIVOT, TRUNK_PIVOT } from './elantra.js?v=16';
+import { COMPONENTS, JOB, AREA_VIEW, AREA_PIN } from './studiodata.js?v=16';
 import { play, haptic, prefs } from './fx.js';
 
 const ORD = { overdue: 0, urgent: 1, soon: 2, ok: 3, none: 4 };

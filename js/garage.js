@@ -3,9 +3,9 @@
 // الكبوت ينفتح، الشنطة تنفتح، الأبواب تنفتح، الكفرات تطلع، الأنوار تشتغل،
 // وتحت السيارة يبان بالأشعة. تختار قطعة: الكاميرا تغوص لمكانها وتطلع تفاصيلها.
 // =====================================================================
-import { topCarSVG } from './topcar.js?v=15';
-import { ensureDefs, applyPaint, CAR_COLORS, carColor, drawComp } from './elantra.js?v=15';
-import { COMPONENTS, JOB } from './studiodata.js?v=15';
+import { topCarSVG } from './topcar.js?v=16';
+import { ensureDefs, applyPaint, CAR_COLORS, carColor, drawComp } from './elantra.js?v=16';
+import { COMPONENTS, JOB } from './studiodata.js?v=16';
 import { play, haptic, prefs } from './fx.js';
 
 const ORD = { overdue: 0, urgent: 1, soon: 2, ok: 3, none: 4 };

@@ -11,8 +11,8 @@ import { LIGHTS, LIGHT_SVG, SOUNDS, SIGN_GROUPS, DRIVING, LEVELS, LEVEL_ORDER, s
 import { Sfx } from './sfx.js';
 import { EXTERIOR } from './realdata.js';
 import { PART_PHOTOS } from './partphotos.js';
-import { ensureDefs } from './elantra.js?v=15';
-import { topCarSVG } from './topcar.js?v=15';
+import { ensureDefs } from './elantra.js?v=16';
+import { topCarSVG } from './topcar.js?v=16';
 import { initFX, afterRender, sheetOpened, sheetClosed, toastFx, haptic, play, burst } from './fx.js';
 const SFX = new Sfx();
 
@@ -912,7 +912,7 @@ function renderSettings() {
     </section>
 
     <button class="btn ghost block danger-text" id="logout">${icon('logout')} تسجيل الخروج</button>
-    <p class="muted small center">سيارتي · نسخة 15</p>
+    <p class="muted small center">سيارتي · نسخة 16</p>
   </div>`;
 }
 
@@ -1381,12 +1381,20 @@ async function openExplore3D(area = null) {
   if (XP) return;
   XP = { loading: true };
   try {
-    const mod = await import('./garage.js?v=15');
-    XP = mod.openGarage({
+    // 3D إذا الجهاز يدعم WebGL، وإلا العرض من فوق
+    const gl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
+    const api = {
       rows: S.rows, areas: AREAS, icon, statusLabel: STATUS_LABEL, intervalText, remainText,
       openPart: id => partSheet(id), quickLog: id => quickLog(id),
       onClose: () => { XP = null; }
-    }, area);
+    };
+    if (gl) {
+      const mod = await import('./garage3d.js?v=16');
+      XP = mod.openGarage3D({ ...api, onFail: () => { XP?.close(); setTimeout(async () => { const m2 = await import('./garage.js?v=16'); XP = m2.openGarage(api, area); }, 420); } }, area);
+    } else {
+      const mod = await import('./garage.js?v=16');
+      XP = mod.openGarage(api, area);
+    }
   } catch (e) {
     console.error(e); XP = null;
     toast('تعذر فتح السيارة', 'error');
