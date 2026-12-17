@@ -11,6 +11,8 @@ import { LIGHTS, LIGHT_SVG, SOUNDS, SIGN_GROUPS, DRIVING, LEVELS, LEVEL_ORDER, s
 import { Sfx } from './sfx.js';
 import { EXTERIOR } from './realdata.js';
 import { PART_PHOTOS } from './partphotos.js';
+import { carSVG as elCarSVG, ensureDefs } from './elantra.js?v=13';
+import { AREA_PIN } from './studiodata.js?v=13';
 import { initFX, afterRender, sheetOpened, sheetClosed, toastFx, haptic, play, burst } from './fx.js';
 const SFX = new Sfx();
 
@@ -352,11 +354,10 @@ function renderHome() {
           <div class="block-head"><h2>${icon('car')} استعرض سيارتك</h2><button class="btn primary sm xp-open" data-explore>${icon('refresh')} لف حولها</button></div>
           <div class="stage3d" data-explore-stage>
             <div class="st-light"></div>
-            <div class="st-carbox">
+            <div class="st-carbox el-home">
               <div class="st-floor"><i></i></div>
-              <div class="st-shadow"></div>
-              <div class="st-car" style="--hero:url('${new URL(heroSrc(), location.href).href}')"><img src="${heroSrc()}" alt="إلنترا 2020" decoding="async" fetchpriority="high"><span class="st-sweep"></span></div>
-              ${HERO_SPOTS.map((sp, i) => { const st = areaStatuses(rows)[sp.area]; return `<button class="hotspot st-spot st-${st}" data-area="${sp.area}" style="left:${sp.x}%;top:${sp.y}%;--i:${i}" aria-label="${AREAS[sp.area].name}"><i></i><span>${icon(AREAS[sp.area].icon)}</span></button>`; }).join('')}
+              ${elCarSVG({ vb: `${HOME_VB.join(' ')}` })}
+              ${Object.keys(AREA_PIN).map((a, i) => { const st = areaStatuses(rows)[a]; const [x, y] = AREA_PIN[a]; return `<button class="hotspot st-spot st-${st}" data-area="${a}" style="left:${((x - HOME_VB[0]) / HOME_VB[2] * 100).toFixed(1)}%;top:${((y - HOME_VB[1]) / HOME_VB[3] * 100).toFixed(1)}%;--i:${i}" aria-label="${AREAS[a].name}"><i></i><span>${icon(AREAS[a].icon)}</span></button>`; }).join('')}
             </div>
             <button class="st-cta" data-explore>${icon('refresh')}<span>لف حول سيارتك</span></button>
           </div>
@@ -915,7 +916,7 @@ function renderSettings() {
     </section>
 
     <button class="btn ghost block danger-text" id="logout">${icon('logout')} تسجيل الخروج</button>
-    <p class="muted small center">سيارتي · نسخة 12</p>
+    <p class="muted small center">سيارتي · نسخة 13</p>
   </div>`;
 }
 
@@ -1359,9 +1360,7 @@ function maybeNotify(n) {
 }
 
 // صورة المجسم في الرئيسية (بنفس لون السيارة المختار) ومواقع النقاط عليها
-const HERO_SRC = 'assets/real/studio-hero.webp';
-function heroSrc() { return HERO_SRC; }
-const HERO_SPOTS = [{ area: 'engine', x: 13.8, y: 35.9 }, { area: 'electrical', x: 9.3, y: 42.5 }, { area: 'glass', x: 34.0, y: 18.8 }, { area: 'cabin', x: 57.4, y: 20.0 }, { area: 'transmission', x: 32.2, y: 69.8 }, { area: 'wheels', x: 15.7, y: 73.8 }, { area: 'fuel', x: 83.1, y: 40.9 }, { area: 'sensors', x: 94.2, y: 64.3 }];
+const HOME_VB = [60, 228, 1120, 420];
 
 // استكشاف ثلاثي الأبعاد (مجسم النترا المبني من الصور) + عارض الصور الحقيقية
 let XP = null;
@@ -1370,7 +1369,7 @@ async function openPhotos(area = null) {
   XP = { loading: true };
   const ld = document.createElement('div'); ld.className = 'xp-boot'; ld.innerHTML = `<div class="xp-load-ring"></div><span>تجهيز صور السيارة...</span>`; document.body.appendChild(ld);
   try {
-    const mod = await import('./real.js?v=12');
+    const mod = await import('./real.js?v=13');
     ld.remove();
     XP = mod.openReal({
       rows: S.rows, areas: AREAS, icon, rowHTML: (r, i) => rowCard(r, i, true),
@@ -1383,7 +1382,22 @@ async function openPhotos(area = null) {
     if (area) areaSheet(area);
   }
 }
-async function openExplore3D(area = null) { return openPhotos(area); }
+async function openExplore3D(area = null) {
+  if (XP) return;
+  XP = { loading: true };
+  try {
+    const mod = await import('./studio.js?v=13');
+    XP = mod.openStudio({
+      rows: S.rows, areas: AREAS, icon, statusLabel: STATUS_LABEL, intervalText, remainText,
+      openPart: id => partSheet(id), quickLog: id => quickLog(id),
+      onClose: () => { XP = null; }
+    }, area);
+  } catch (e) {
+    console.error(e); XP = null;
+    toast('تعذر فتح السيارة', 'error');
+    if (area) areaSheet(area);
+  }
+}
 
 // احتفال بسيط بعد الحفظ
 function celebrate() {
@@ -1400,6 +1414,7 @@ function celebrate() {
 // =====================================================================
 $('#fab').onclick = () => invoiceEditor();
 hydrateIcons(document);
+ensureDefs();
 initFX({ sfx: SFX, icon, toast, onRefresh: () => { refresh(); lastView = ''; render(true); toast('تم تحديث الحسابات على تاريخ اليوم', 'info', 2200); } });
 setupAuth();
 
