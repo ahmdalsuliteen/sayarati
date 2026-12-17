@@ -1374,7 +1374,7 @@ async function openPhotos(area = null) {
   XP = { loading: true };
   const ld = document.createElement('div'); ld.className = 'xp-boot'; ld.innerHTML = `<div class="xp-load-ring"></div><span>تجهيز صور السيارة...</span>`; document.body.appendChild(ld);
   try {
-    const mod = await import('./real.js');
+    const mod = await import('./real.js?v=11.2');
     ld.remove();
     XP = mod.openReal({
       rows: S.rows, areas: AREAS, icon, rowHTML: (r, i) => rowCard(r, i, true),
@@ -1396,7 +1396,7 @@ async function openExplore3D(area = null) {
   XP = { loading: true };
   const ld = document.createElement('div'); ld.className = 'xp-boot'; ld.innerHTML = `<div class="xp-load-ring"></div><span>تجهيز مجسم السيارة...</span>`; document.body.appendChild(ld);
   try {
-    const mod = await import('./explore.js');
+    const mod = await import('./explore.js?v=11.2');
     ld.remove();
     XP = mod.openExplore({
       rows: S.rows, parts: PARTS, areas: AREAS, icon, remainText, statusLabel: s => STATUS_LABEL[s],
