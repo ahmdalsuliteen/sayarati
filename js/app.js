@@ -349,16 +349,16 @@ function renderHome() {
       <div class="col">
         ${nextCheckCard()}
         <section class="block car-stage">
-          <div class="block-head"><h2>${icon('car')} استعرض سيارتك</h2><span class="bh-btns"><button class="btn soft sm" data-photos>${icon('camera')} صور</button><button class="btn primary sm xp-open" data-explore>${icon('refresh')} مجسم 360</button></span></div>
+          <div class="block-head"><h2>${icon('car')} استعرض سيارتك</h2><button class="btn primary sm xp-open" data-explore>${icon('refresh')} لف حولها</button></div>
           <div class="stage3d" data-explore-stage>
             <div class="st-light"></div>
             <div class="st-carbox">
               <div class="st-floor"><i></i></div>
               <div class="st-shadow"></div>
-              <div class="st-car" style="--hero:url('${new URL(heroSrc(), location.href).href}')"><img src="${heroSrc()}" alt="مجسم إلنترا 2020" decoding="async" fetchpriority="high"><span class="st-sweep"></span></div>
+              <div class="st-car" style="--hero:url('${new URL(heroSrc(), location.href).href}')"><img src="${heroSrc()}" alt="إلنترا 2020" decoding="async" fetchpriority="high"><span class="st-sweep"></span></div>
               ${HERO_SPOTS.map((sp, i) => { const st = areaStatuses(rows)[sp.area]; return `<button class="hotspot st-spot st-${st}" data-area="${sp.area}" style="left:${sp.x}%;top:${sp.y}%;--i:${i}" aria-label="${AREAS[sp.area].name}"><i></i><span>${icon(AREAS[sp.area].icon)}</span></button>`; }).join('')}
             </div>
-            <button class="st-cta" data-explore>${icon('refresh')}<span>افتح المجسم 360</span></button>
+            <button class="st-cta" data-explore>${icon('refresh')}<span>لف حول سيارتك</span></button>
           </div>
           <div class="area-chips">${Object.entries(AREAS).map(([k, a], i) => {
             const st = areaStatuses(rows)[k];
@@ -915,7 +915,7 @@ function renderSettings() {
     </section>
 
     <button class="btn ghost block danger-text" id="logout">${icon('logout')} تسجيل الخروج</button>
-    <p class="muted small center">سيارتي · نسخة 11</p>
+    <p class="muted small center">سيارتي · نسخة 12</p>
   </div>`;
 }
 
@@ -1359,13 +1359,9 @@ function maybeNotify(n) {
 }
 
 // صورة المجسم في الرئيسية (بنفس لون السيارة المختار) ومواقع النقاط عليها
-const HERO_COLORS = ['1b2946', 'e8eaed', 'a7adb5', '4b5058', '0c0d10', '1d4fb8', '8f1018'];
-function heroSrc() { let c = '1b2946'; try { const v = (localStorage.getItem('carColor') || '').slice(1); if (HERO_COLORS.includes(v)) c = v; } catch { } return `assets/car/hero/${c}.webp`; }
-const HERO_SPOTS = [
-  { area: 'engine', x: 28.5, y: 30 }, { area: 'electrical', x: 21, y: 47 }, { area: 'transmission', x: 36, y: 62 },
-  { area: 'wheels', x: 49, y: 73 }, { area: 'glass', x: 46, y: 15 }, { area: 'cabin', x: 62, y: 21 },
-  { area: 'fuel', x: 84, y: 36 }, { area: 'sensors', x: 92, y: 55 }
-];
+const HERO_SRC = 'assets/real/studio-hero.webp';
+function heroSrc() { return HERO_SRC; }
+const HERO_SPOTS = [{ area: 'engine', x: 13.8, y: 35.9 }, { area: 'electrical', x: 9.3, y: 42.5 }, { area: 'glass', x: 34.0, y: 18.8 }, { area: 'cabin', x: 57.4, y: 20.0 }, { area: 'transmission', x: 32.2, y: 69.8 }, { area: 'wheels', x: 15.7, y: 73.8 }, { area: 'fuel', x: 83.1, y: 40.9 }, { area: 'sensors', x: 94.2, y: 64.3 }];
 
 // استكشاف ثلاثي الأبعاد (مجسم النترا المبني من الصور) + عارض الصور الحقيقية
 let XP = null;
@@ -1374,7 +1370,7 @@ async function openPhotos(area = null) {
   XP = { loading: true };
   const ld = document.createElement('div'); ld.className = 'xp-boot'; ld.innerHTML = `<div class="xp-load-ring"></div><span>تجهيز صور السيارة...</span>`; document.body.appendChild(ld);
   try {
-    const mod = await import('./real.js?v=11.2');
+    const mod = await import('./real.js?v=12');
     ld.remove();
     XP = mod.openReal({
       rows: S.rows, areas: AREAS, icon, rowHTML: (r, i) => rowCard(r, i, true),
@@ -1387,29 +1383,7 @@ async function openPhotos(area = null) {
     if (area) areaSheet(area);
   }
 }
-function webglOK() {
-  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
-}
-async function openExplore3D(area = null) {
-  if (XP) return;
-  if (!webglOK()) return openPhotos(area);
-  XP = { loading: true };
-  const ld = document.createElement('div'); ld.className = 'xp-boot'; ld.innerHTML = `<div class="xp-load-ring"></div><span>تجهيز مجسم السيارة...</span>`; document.body.appendChild(ld);
-  try {
-    const mod = await import('./explore.js?v=11.2');
-    ld.remove();
-    XP = mod.openExplore({
-      rows: S.rows, parts: PARTS, areas: AREAS, icon, remainText, statusLabel: s => STATUS_LABEL[s],
-      partById: id => PART_BY_ID[id],
-      openPart: id => partSheet(id), logPart: id => quickLog(id),
-      openPhotos: () => openPhotos(),
-      onClose: () => { XP = null; }
-    }, area);
-  } catch (e) {
-    console.error(e); ld.remove(); XP = null;
-    openPhotos(area);
-  }
-}
+async function openExplore3D(area = null) { return openPhotos(area); }
 
 // احتفال بسيط بعد الحفظ
 function celebrate() {

@@ -9,6 +9,7 @@ const IMG = f => `assets/real/${f}.jpg`;
 
 export function openReal(api, startArea = null) {
   const { icon, areas, rows } = api;
+  const S0 = Math.max(0, EXTERIOR.findIndex(v => v.id === 'side'));
   let R = rows;
   const statusOf = area => {
     const ord = { overdue: 0, urgent: 1, soon: 2, ok: 3, none: 4 };
@@ -21,7 +22,7 @@ export function openReal(api, startArea = null) {
   root.innerHTML = `
     <header class="real-top">
       <button class="real-btn" data-x="close" aria-label="إغلاق">${icon('x')}</button>
-      <div class="real-title"><b>إلنترا 2020</b><small>صور حقيقية لنفس الشكل</small></div>
+      <div class="real-title"><b>إلنترا 2020</b><small>سيارتك الحقيقية · اسحب ولف حولها</small></div>
       <button class="real-btn" data-x="spin" aria-label="لف حول السيارة">${icon('refresh')}<span>لف</span></button>
     </header>
     <div class="real-tabs" role="tablist">
@@ -31,17 +32,20 @@ export function openReal(api, startArea = null) {
       <i class="real-tab-ind"></i>
     </div>
     <section class="real-pane" data-pane="ext">
-      <div class="real-stage">
-        ${EXTERIOR.map((v, i) => `<figure class="real-view ${i === 2 ? 'on' : ''}" data-i="${i}">
-          <img src="${IMG(v.file)}" alt="إلنترا ${v.name}" draggable="false" ${i === 2 ? 'fetchpriority="high"' : 'loading="eager"'} decoding="async">
+      <div class="real-stage studio">
+        <div class="sv-light"></div><div class="sv-floor"><i></i></div>
+        ${EXTERIOR.map((v, i) => `<figure class="real-view ${i === S0 ? 'on' : ''}" data-i="${i}">
+          <img class="sv-refl" src="${v.src}" alt="" aria-hidden="true" draggable="false">
+          <img class="sv-car" src="${v.src}" alt="إلنترا ${v.name}" draggable="false" ${i === S0 ? 'fetchpriority="high"' : 'loading="eager"'} decoding="async">
+          <span class="sv-sweep" style="--m:url('${new URL(v.src, location.href).href}')"></span>
           ${v.spots.map(s => `<button class="real-spot st-${statusOf(s.area)}" data-area="${s.area}" style="left:${s.x}%;top:${s.y}%" aria-label="${areas[s.area].name}">
             <i class="rs-ring"></i><span class="rs-dot">${icon(areas[s.area].icon)}</span>${dueCount(s.area) ? `<em>${dueCount(s.area)}</em>` : ''}</button>`).join('')}
         </figure>`).join('')}
         <div class="real-shade"></div>
       </div>
       <div class="real-angle">
-        <span class="ra-name">${EXTERIOR[2].name}</span>
-        <div class="ra-dots">${EXTERIOR.map((v, i) => `<button data-go="${i}" class="${i === 2 ? 'on' : ''}" aria-label="${v.name}"></button>`).join('')}</div>
+        <span class="ra-name">${EXTERIOR[S0].name}</span>
+        <div class="ra-dots">${EXTERIOR.map((v, i) => `<button data-go="${i}" class="${i === S0 ? 'on' : ''}" aria-label="${v.name}"></button>`).join('')}</div>
       </div>
       <p class="real-hint">${icon('chevronRight')} اسحب عشان تلف حول السيارة، واضغط أي نقطة تشوف قطعها ${icon('chevronLeft')}</p>
       <div class="real-areas">${Object.keys(areas).map(a => `<button class="ra-chip st-${statusOf(a)}" data-area="${a}">${icon(areas[a].icon)}<span>${areas[a].name}</span>${dueCount(a) ? `<em>${dueCount(a)}</em>` : ''}</button>`).join('')}</div>
@@ -65,14 +69,14 @@ export function openReal(api, startArea = null) {
 
   // ---------- التنقل بين الزوايا ----------
   const views = $$('.real-view'), dots = $$('.ra-dots button');
-  let cur = 2, busy = false;
+  let cur = S0, busy = false;
   function go(i, dir = 0) {
     i = (i + views.length) % views.length; if (i === cur) return;
     const from = views[cur], to = views[i];
     const d = dir || (i > cur ? 1 : -1);
     from.classList.remove('on'); from.style.setProperty('--d', d); from.classList.add('out');
     to.style.setProperty('--d', d); to.classList.add('on', 'in');
-    setTimeout(() => { from.classList.remove('out'); to.classList.remove('in'); }, 520);
+    setTimeout(() => { from.classList.remove('out'); to.classList.remove('in'); }, 620);
     dots.forEach((b, k) => b.classList.toggle('on', k === i));
     $('.ra-name').textContent = EXTERIOR[i].name;
     cur = i; play('swipe', d > 0); haptic('select');

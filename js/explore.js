@@ -3,7 +3,7 @@
 // =====================================================================
 import * as T from '../vendor/three-bundle.js';
 import { MAT, cyl, box, rbox, helix, partModel } from './models3d.js';
-import { buildCar, loadCarTextures, studioEnv, DIM } from './carmodel.js?v=11.2';
+import { buildCar, loadCarTextures, studioEnv, DIM } from './carmodel.js?v=12';
 import { Sfx } from './sfx.js';
 
 const { OrbitControls } = T;

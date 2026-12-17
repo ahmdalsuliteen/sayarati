@@ -2,18 +2,12 @@
 // كل الصور الخارجية والداخلية لنفس السيارة (Elantra 2.0 Executive 2019) من ويكيميديا كومنز، رخصة حرة مع ذكر المصدر.
 // المواقع x,y نسبة مئوية من الصورة بعد القص (16:10)
 
+// السيارة الحقيقية مقصوصة من صورها وموضوعة على مسرح (16:10)، والنقاط نسبة مئوية من الصورة
 export const EXTERIOR = [
-  { id: 'front', file: 'front', name: 'من قدام', spots: [
-    { area: 'engine', x: 50, y: 31 }, { area: 'electrical', x: 22, y: 48 }, { area: 'glass', x: 47, y: 15 }] },
-  { id: 'front34', file: 'front34', name: 'زاوية أمامية', spots: [
-    { area: 'engine', x: 52, y: 36 }, { area: 'electrical', x: 45, y: 66 }, { area: 'wheels', x: 22, y: 74 }] },
-  { id: 'side', file: 'side', name: 'من الجنب', spots: [
-    { area: 'engine', x: 13, y: 40 }, { area: 'glass', x: 36, y: 33 }, { area: 'cabin', x: 50, y: 34 }, { area: 'transmission', x: 31, y: 57 },
-    { area: 'wheels', x: 18, y: 59 }, { area: 'fuel', x: 77, y: 38 }, { area: 'sensors', x: 89, y: 49 }] },
-  { id: 'rear34', file: 'rear34', name: 'زاوية خلفية', spots: [
-    { area: 'fuel', x: 32, y: 42 }, { area: 'electrical', x: 46, y: 48 }, { area: 'wheels', x: 31, y: 78 }, { area: 'sensors', x: 58, y: 81 }] },
-  { id: 'rear', file: 'rear', name: 'من ورا', spots: [
-    { area: 'electrical', x: 20, y: 42 }, { area: 'glass', x: 50, y: 20 }, { area: 'sensors', x: 69, y: 71 }] },
+  { id: 'front', src: 'assets/real/studio-front.webp', name: 'من قدام', spots: [{ area: 'engine', x: 50.0, y: 47.6 }, { area: 'electrical', x: 30.1, y: 58.5 }, { area: 'glass', x: 50.0, y: 32.6 }, { area: 'cabin', x: 50.0, y: 68.0 }] },
+  { id: 'side', src: 'assets/real/studio-side.webp', name: 'من الجنب', spots: [{ area: 'engine', x: 14.9, y: 52.7 }, { area: 'electrical', x: 10.5, y: 56.6 }, { area: 'glass', x: 34.5, y: 42.7 }, { area: 'cabin', x: 57.2, y: 43.3 }, { area: 'transmission', x: 32.7, y: 72.6 }, { area: 'wheels', x: 16.8, y: 75.0 }, { area: 'fuel', x: 82.1, y: 55.6 }, { area: 'sensors', x: 92.9, y: 69.4 }] },
+  { id: 'rear34', src: 'assets/real/studio-rear34.webp', name: 'زاوية خلفية', spots: [{ area: 'fuel', x: 36.7, y: 51.8 }, { area: 'electrical', x: 48.1, y: 56.2 }, { area: 'wheels', x: 35.3, y: 73.9 }, { area: 'sensors', x: 61.2, y: 78.2 }, { area: 'glass', x: 55.1, y: 35.1 }, { area: 'cabin', x: 31.7, y: 37.7 }] },
+  { id: 'rear', src: 'assets/real/studio-rear.webp', name: 'من ورا', spots: [{ area: 'electrical', x: 30.9, y: 50.6 }, { area: 'glass', x: 49.9, y: 34.7 }, { area: 'sensors', x: 30.9, y: 76.5 }, { area: 'fuel', x: 57.1, y: 86.1 }] }
 ];
 
 // من داخل: كل صورة لها قسم (القطع داخل هالمكان)
