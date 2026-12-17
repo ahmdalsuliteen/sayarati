@@ -11,8 +11,8 @@ import { LIGHTS, LIGHT_SVG, SOUNDS, SIGN_GROUPS, DRIVING, LEVELS, LEVEL_ORDER, s
 import { Sfx } from './sfx.js';
 import { EXTERIOR } from './realdata.js';
 import { PART_PHOTOS } from './partphotos.js';
-import { ensureDefs } from './elantra.js?v=14';
-import { topCarSVG } from './topcar.js?v=14';
+import { ensureDefs } from './elantra.js?v=15';
+import { topCarSVG } from './topcar.js?v=15';
 import { initFX, afterRender, sheetOpened, sheetClosed, toastFx, haptic, play, burst } from './fx.js';
 const SFX = new Sfx();
 
@@ -912,7 +912,7 @@ function renderSettings() {
     </section>
 
     <button class="btn ghost block danger-text" id="logout">${icon('logout')} تسجيل الخروج</button>
-    <p class="muted small center">سيارتي · نسخة 14</p>
+    <p class="muted small center">سيارتي · نسخة 15</p>
   </div>`;
 }
 
@@ -1381,7 +1381,7 @@ async function openExplore3D(area = null) {
   if (XP) return;
   XP = { loading: true };
   try {
-    const mod = await import('./garage.js?v=14');
+    const mod = await import('./garage.js?v=15');
     XP = mod.openGarage({
       rows: S.rows, areas: AREAS, icon, statusLabel: STATUS_LABEL, intervalText, remainText,
       openPart: id => partSheet(id), quickLog: id => quickLog(id),

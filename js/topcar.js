@@ -2,6 +2,7 @@
 // النترا من فوق: رسمة SVG بطبقات (كبوت، شنطة، أبواب، كفرات، داخلية، أسفل السيارة)
 // المقدمة فوق. إحداثيات: عرض 400 وطول 1000، والسيارة من 20 إلى 380 عرض ومن 40 إلى 961 طول.
 // =====================================================================
+import { bayDefs, bayArt as bayArt2 } from './bayart.js?v=15';
 const f = n => Math.round(n * 10) / 10;
 function cr(pts, closed = true) {
   const n = pts.length, P = i => pts[(i + n) % n];
@@ -57,6 +58,7 @@ export function topDefs(u) {
     <filter id="${u}blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
     <filter id="${u}blur2" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3"/></filter>
     <clipPath id="${u}bc"><path d="${P.body}"/></clipPath>
+    ${bayDefs(u)}
   </defs>`;
 }
 
@@ -69,29 +71,6 @@ function tyre(u, k) {
   </g>`;
 }
 
-// اللي تحت الكبوت من فوق
-function bayArt(u) {
-  return `<g class="tc-bay">
-    <path d="${P.bay}" fill="url(#${u}bay)"/>
-    <rect x="66" y="70" width="268" height="20" rx="8" fill="#1c2433"/>${Array.from({ length: 24 }, (_, i) => `<path d="M${74 + i * 10.9} 73v14" stroke="#33415c" stroke-width="2.4"/>`).join('')}
-    <g filter="url(#${u}blur2)" opacity=".7"><rect x="140" y="136" width="124" height="140" rx="22" fill="#000"/></g>
-    <rect x="138" y="130" width="124" height="140" rx="22" fill="url(#${u}blk)"/>
-    <rect x="150" y="142" width="100" height="116" rx="16" fill="none" stroke="#525b6b" stroke-width="2"/>
-    <path d="M168 160h64M168 176h64" stroke="#5a6475" stroke-width="3" stroke-linecap="round"/>
-    ${[0, 1, 2, 3].map(i => `<circle cx="${170 + i * 20}" cy="222" r="7" fill="#262c36" stroke="#6b7586" stroke-width="2"/>`).join('')}
-    <circle cx="200" cy="196" r="10" fill="#f0b429" stroke="#8a5a00" stroke-width="2"/>
-    <rect x="66" y="108" width="62" height="100" rx="16" fill="url(#${u}blk)"/><rect x="74" y="118" width="46" height="78" rx="9" fill="#2b323f"/>${Array.from({ length: 6 }, (_, i) => `<path d="M80 ${128 + i * 11}h34" stroke="#3a4352" stroke-width="2"/>`).join('')}
-    <path d="M97 208C97 244 140 246 140 220" stroke="#22272f" stroke-width="18" fill="none" stroke-linecap="round"/>
-    <rect x="274" y="196" width="68" height="96" rx="8" fill="#191d24" stroke="#3d4553" stroke-width="2"/><rect x="282" y="203" width="16" height="10" rx="2" fill="#e0475b"/><rect x="318" y="203" width="16" height="10" rx="2" fill="#4a5262"/><rect x="282" y="226" width="52" height="5" rx="2" fill="#2f6fdb" opacity=".7"/>
-    <circle cx="302" cy="118" r="24" fill="#dde3ea" opacity=".92"/><circle cx="302" cy="118" r="11" fill="#38bdf8"/>
-    <circle cx="112" cy="262" r="15" fill="#dde3ea" opacity=".9"/><circle cx="112" cy="262" r="7" fill="#f2c14e"/>
-    <circle cx="84" cy="98" r="11" fill="#4fb3ff" opacity=".9"/>
-    <path d="M262 160C290 160 300 150 302 142" stroke="#1f8fd6" stroke-width="7" fill="none" stroke-linecap="round" opacity=".8"/>
-    <path d="M138 260C120 290 160 300 170 300" stroke="#1f8fd6" stroke-width="7" fill="none" stroke-linecap="round" opacity=".6"/>
-    <rect x="222" y="282" width="56" height="34" rx="8" fill="url(#${u}mt)" opacity=".85"/>
-  </g>`;
-}
-
 // الداخلية من فوق
 function cabinArt(u) {
   const seat = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-30" y="-6" width="60" height="70" rx="14" fill="url(#${u}seat)"/><rect x="-27" y="-38" width="54" height="34" rx="12" fill="url(#${u}seat)"/><rect x="-14" y="-50" width="28" height="14" rx="6" fill="#2c313b"/><path d="M-18 10h36M-18 30h36" stroke="#000" stroke-opacity=".35" stroke-width="2"/></g>`;
@@ -99,9 +78,9 @@ function cabinArt(u) {
     <path d="${P.cabin}" fill="#0b0e14"/>
     <path d="M60 350C120 372 280 372 340 350L344 398C280 410 120 410 56 398Z" fill="#1b2029"/>
     <path d="M70 380C130 392 270 392 330 380" stroke="#2f6fdb" stroke-width="2" opacity=".5" fill="none"/>
-    <g transform="translate(140 430)"><circle r="26" fill="none" stroke="#2c313b" stroke-width="8"/><circle r="9" fill="#2c313b"/><path d="M-26 0h52" stroke="#2c313b" stroke-width="6"/></g>
-    ${seat(140, 520)}${seat(260, 520)}
-    <rect x="182" y="430" width="36" height="160" rx="10" fill="#171b22"/><rect x="190" y="470" width="20" height="30" rx="6" fill="#2c313b"/>
+    <g data-k="dash" class="bk" transform="translate(140 430)"><circle r="26" fill="none" stroke="#2c313b" stroke-width="8"/><circle r="9" fill="#2c313b"/><path d="M-26 0h52" stroke="#2c313b" stroke-width="6"/></g>
+    <g data-k="seat" class="bk">${seat(140, 520)}${seat(260, 520)}</g>
+    <g data-k="console" class="bk"><rect x="182" y="430" width="36" height="160" rx="10" fill="#171b22"/></g><rect x="190" y="470" width="20" height="30" rx="6" fill="#2c313b"/>
     <g transform="translate(200 690)"><rect x="-110" y="-10" width="220" height="64" rx="16" fill="url(#${u}seat)"/><rect x="-104" y="-40" width="208" height="34" rx="12" fill="url(#${u}seat)"/><path d="M-36 -36v84M36 -36v84" stroke="#000" stroke-opacity=".35" stroke-width="2"/></g>
   </g>`;
 }
@@ -113,9 +92,9 @@ function underArt(u) {
     <rect x="128" y="120" width="144" height="170" rx="22" fill="#20262f" stroke="#5f6b7c" stroke-width="2"/>
     <rect x="236" y="250" width="70" height="90" rx="14" fill="#2a303a" stroke="#5f6b7c" stroke-width="2"/>
     <path class="tc-exh" d="M230 290C232 340 236 380 238 430V800C238 850 246 880 262 930" stroke="url(#${u}mt)" stroke-width="10" fill="none" stroke-linecap="round"/>
-    <rect x="224" y="400" width="28" height="70" rx="12" fill="url(#${u}mt)"/>
-    <rect x="236" y="830" width="50" height="80" rx="20" fill="url(#${u}mt)"/>
-    <path d="M110 640H290L298 700H102Z" fill="#163a2c" stroke="#2fc486" stroke-width="2"/><path class="tc-fuel" d="M150 640C150 500 170 300 175 280" stroke="#2fc486" stroke-width="3" stroke-dasharray="6 6" fill="none"/>
+    <rect data-k="catalyst" class="bk" x="224" y="400" width="28" height="70" rx="12" fill="url(#${u}mt)"/>
+    <rect data-k="exhaust" class="bk" x="236" y="830" width="50" height="80" rx="20" fill="url(#${u}mt)"/>
+    <path data-k="fuelTank" class="bk" d="M110 640H290L298 700H102Z" fill="#163a2c" stroke="#2fc486" stroke-width="2"/><path class="tc-fuel" d="M150 640C150 500 170 300 175 280" stroke="#2fc486" stroke-width="3" stroke-dasharray="6 6" fill="none"/>
     <path d="M90 300V700M310 300V700" stroke="#3a4555" stroke-width="5" opacity=".7"/>
   </g>`;
 }
@@ -175,7 +154,7 @@ export function topCarSVG({ cls = '', full = true, vb = '0 0 400 1000' } = {}) {
           <ellipse class="tc-tailglow" cx="70" cy="925" rx="50" ry="28" fill="url(#${u}tail)" opacity=".35"/><ellipse class="tc-tailglow" cx="330" cy="925" rx="50" ry="28" fill="url(#${u}tail)" opacity=".35"/>
         </g>
       </g>
-      ${full ? bayArt(u) : ''}
+      ${full ? bayArt2(u, P.bay) : ''}
       <g class="tc-hood"><path d="${P.hood}" fill="url(#${u}pt)"/><path d="${P.hood}" fill="url(#${u}pl)"/>
         <path d="M150 70C160 180 168 260 172 326M250 70C240 180 232 260 228 326" style="stroke:var(--pe)" stroke-width="2.4" fill="none" opacity=".9"/>
         <path d="M153 70C163 180 171 260 175 326M247 70C237 180 229 260 225 326" stroke="#000" stroke-opacity=".14" stroke-width="2" fill="none"/>

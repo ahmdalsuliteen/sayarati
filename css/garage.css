@@ -37,7 +37,7 @@
 /* السيارة: الطبقات والحالات */
 .tcar .tc-hood, .tcar .tc-trunk, .tcar .tc-door, .tcar .tc-tyre, .tcar .tc-glass, .tcar .tc-bodyall, .tcar .tc-under, .tcar .tc-beams, .tcar .tc-bay, .tcar .tc-tub { transform-box: view-box; }
 .tcar .tc-hood { transform-origin: 200px 334px; transition: transform 1.15s cubic-bezier(.5,0,.2,1.15), opacity .6s; }
-.tcar.s-hood .tc-hood { transform: scaleY(.2); }
+.tcar.s-hood .tc-hood { transform: scaleY(.11); }
 .tcar .tc-trunk { transform-origin: 200px 822px; transition: transform 1.1s cubic-bezier(.5,0,.2,1.15), opacity .6s; }
 .tcar.s-trunk .tc-trunk { transform: scaleY(.18); }
 .tcar .tc-door { transition: transform 1s cubic-bezier(.5,0,.2,1.2); }
@@ -91,7 +91,7 @@
 .gx-mark.on::before { animation: mkIn .6s var(--spring) both 1.1s; }
 .gx-mark.on::after { animation: mkRing 1.8s ease-out infinite 1.3s; }
 @keyframes mkIn { from { opacity: 0; transform: scale(calc(var(--iz, 1) * .2)); } to { opacity: 1; transform: scale(var(--iz, 1)); } }
-@keyframes mkRing { 0% { opacity: .9; transform: scale(calc(var(--iz, 1) * .5)); } 100% { opacity: 0; transform: scale(calc(var(--iz, 1) * 2.2)); } }
+@keyframes mkRing { 0% { opacity: .9; transform: scale(calc(var(--iz, 1) * .5)); } 100% { opacity: 0; transform: scale(calc(var(--iz, 1) * 1.6)); } }
 
 /* العلامات حول السيارة */
 .gx-labels { position: absolute; inset: 0; pointer-events: none; }
@@ -197,3 +197,41 @@
 .stage3d .gh-car .tcar { width: 100%; height: 100%; overflow: visible; display: block; }
 .stage3d .gh-car .tc-sweep { animation-duration: 6s; }
 .stage3d .gh-dots { position: absolute; inset: 0; pointer-events: none; }
+
+/* v15: حركات قطع الكبوت (تشتغل والكبوت مفتوح) */
+.tcar .tc-bay .b-spin, .tcar .tc-bay .b-flap, .tcar .tc-bay .b-spark, .tcar .tc-bay .b-pulse, .tcar .tc-bay .b-oilcap { transform-box: fill-box; transform-origin: center; }
+.tcar .b-spark, .tcar .b-pulse { opacity: 0; }
+.tcar.s-hood .b-spin { animation: bSpin 1.1s linear infinite; }
+.tcar.s-hood .b-belt { animation: bBelt .5s linear infinite; }
+@keyframes bSpin { to { transform: rotate(360deg); } }
+@keyframes bBelt { to { stroke-dashoffset: -12; } }
+.tcar.s-hood .b-spark { animation: bSpark .6s steps(1) infinite; }
+@keyframes bSpark { 0% { opacity: 1; transform: scale(1); } 18% { opacity: .35; transform: scale(.7); } 30%, 100% { opacity: 0; } }
+.tcar.s-hood .b-flow { animation: bFlow 1s linear infinite; }
+.tcar.s-hood .b-flow.air { animation-duration: .7s; }
+.tcar.s-hood .b-flow.volt { animation-duration: .5s; }
+@keyframes bFlow { to { stroke-dashoffset: -24; } }
+.tcar.s-hood .b-flap { animation: bFlap 2.4s ease-in-out infinite; }
+@keyframes bFlap { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(70deg); } }
+.tcar.s-hood .b-level { animation: bLevel 2.6s linear infinite; }
+@keyframes bLevel { to { transform: translateX(40px); } }
+.tcar.s-hood .b-pulse { animation: bPulse 1.6s ease-in-out infinite; }
+@keyframes bPulse { 50% { opacity: .9; } }
+.tcar.s-hood .b-blink { animation: bPulse 1s ease-in-out infinite; }
+.tcar.s-hood .b-engine { animation: bVib .09s linear infinite; }
+@keyframes bVib { 50% { transform: translate(.35px, -.25px); } }
+.tcar.s-hood .b-oilcap { animation: bTwist 3.2s ease-in-out infinite 1s; }
+@keyframes bTwist { 0%, 70%, 100% { transform: rotate(0); } 80% { transform: rotate(-35deg); } 90% { transform: rotate(10deg); } }
+
+/* القطعة المختارة: تنوّر والباقي يخفت */
+.tcar .bk { transition: opacity .6s; }
+.tcar.focus .bk:not(.sel) { opacity: .3; }
+.tcar .bk.sel { animation: bSel 1.6s ease-in-out infinite; }
+@keyframes bSel { 0%, 100% { opacity: 1; } 50% { opacity: .75; } }
+.tcar.focus .bk.sel .b-spin { animation-duration: .5s; }
+.tcar.focus .bk.sel .b-spark { animation-duration: .35s; }
+.gd-hero { position: relative; height: 150px; margin: 0 -1.1rem .7rem; display: grid; place-items: center; overflow: hidden; background: radial-gradient(60% 80% at 50% 50%, #1b2b4b, transparent 75%); }
+.gd-hero svg { position: relative; width: 78%; height: 100%; overflow: visible; animation: gdArt 1s cubic-bezier(.2,1.2,.3,1) both .2s, gdFloat 5s ease-in-out infinite 1.2s; }
+@keyframes gdFloat { 50% { transform: translateY(-5px); } }
+.gd-halo { position: absolute; left: 50%; top: 50%; width: 220px; height: 220px; margin: -110px 0 0 -110px; border-radius: 50%; background: conic-gradient(from 0deg, transparent, rgba(56,189,248,.25), transparent 40%, rgba(125,211,252,.18), transparent 75%); animation: bSpin 9s linear infinite; mask: radial-gradient(closest-side, transparent 62%, #000 64%, #000 70%, transparent 72%); -webkit-mask: radial-gradient(closest-side, transparent 62%, #000 64%, #000 70%, transparent 72%); }
+.gd-ttl { text-align: center; } .gd-ttl h2 { margin: .15rem 0 .35rem; }

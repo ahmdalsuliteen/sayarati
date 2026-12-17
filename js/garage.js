@@ -3,9 +3,9 @@
 // الكبوت ينفتح، الشنطة تنفتح، الأبواب تنفتح، الكفرات تطلع، الأنوار تشتغل،
 // وتحت السيارة يبان بالأشعة. تختار قطعة: الكاميرا تغوص لمكانها وتطلع تفاصيلها.
 // =====================================================================
-import { topCarSVG } from './topcar.js?v=14';
-import { ensureDefs, applyPaint, CAR_COLORS, carColor, drawComp } from './elantra.js?v=14';
-import { COMPONENTS, JOB } from './studiodata.js?v=14';
+import { topCarSVG } from './topcar.js?v=15';
+import { ensureDefs, applyPaint, CAR_COLORS, carColor, drawComp } from './elantra.js?v=15';
+import { COMPONENTS, JOB } from './studiodata.js?v=15';
 import { play, haptic, prefs } from './fx.js';
 
 const ORD = { overdue: 0, urgent: 1, soon: 2, ok: 3, none: 4 };
@@ -14,12 +14,12 @@ const WHEN = { replace: 'متى تتغير', inspect: 'متى تنفحص', servi
 
 // المناطق: وش فيها، ووين الكاميرا تروح [مركز x, مركز y, الطول اللي يبان]
 export const ZONES = [
-  { k: 'hood', name: 'تحت الكبوت', desc: 'المكينة والتبريد والبطارية والقير', bays: ['hood'], cam: [200, 200, 360], pin: [200, 190], side: 'r', icon: 'engine' },
+  { k: 'hood', name: 'تحت الكبوت', desc: 'المكينة والتبريد والبطارية والقير', bays: ['hood'], cam: [200, 196, 290, 300], pin: [200, 190], side: 'r', icon: 'engine' },
   { k: 'wheels', name: 'الكفرات والفرامل', desc: 'الكفرات والفحمات والمساعدات', bays: ['wheelF', 'wheelR'], cam: [200, 490, 1000], pin: [40, 215], side: 'l', icon: 'tyre' },
   { k: 'cabin', name: 'داخل السيارة', desc: 'المكيف والطبلون والدواسات والأحزمة', bays: ['cabin'], cam: [200, 560, 560], pin: [200, 560], side: 'r', icon: 'snow' },
   { k: 'under', name: 'تحت السيارة', desc: 'البنزين والعادم والتسريبات', bays: ['under'], cam: [200, 500, 1000], pin: [30, 640], side: 'l', icon: 'road' },
   { k: 'out', name: 'الأنوار والزجاج', desc: 'الأنوار والمساحات والحساسات', bays: ['out'], cam: [200, 500, 1000], pin: [70, 70], side: 'l', icon: 'light' },
-  { k: 'trunk', name: 'الشنطة', desc: 'الاستبني والربل', bays: ['trunk'], cam: [200, 880, 240], pin: [200, 885], side: 'r', icon: 'door' },
+  { k: 'trunk', name: 'الشنطة', desc: 'الاستبني والربل', bays: ['trunk'], cam: [200, 880, 200, 330], pin: [200, 885], side: 'r', icon: 'door' },
 ];
 const ZONE = Object.fromEntries(ZONES.map(z => [z.k, z]));
 const COMP = Object.fromEntries(COMPONENTS.map(c => [c.k, c]));
@@ -28,8 +28,10 @@ const zoneOfComp = c => ZONES.find(z => z.bays.includes(c.bay))?.k || 'out';
 const AREA_ZONE = { engine: 'hood', transmission: 'hood', electrical: 'hood', wheels: 'wheels', cabin: 'cabin', glass: 'out', fuel: 'under', sensors: 'hood' };
 
 // مكان كل مجموعة قطع من فوق (x عرض، y طول)
-const LAT = { cooling: 200, frontAC: 200, intake: 112, belt: 300, engine: 200, ignition: 200, oil: 200, engSensors: 240, battery: 306, brakeMaster: 112, trans: 270, starter: 250, acComp: 285, washer: 84, horn: 150, headlight: 80, frontWheel: 404, frontBrake: 372, frontSusp: 352, cv: 310, rearWheel: 404, dash: 200, hvac: 230, pedals: 150, seat: 140, console: 200, windshield: 200, doors: 368, underbody: 200, catalyst: 236, fuelTank: 200, fuelDoor: 24, exhaust: 262, rearSensors: 200, trunk: 200 };
-const LON = { cooling: 82, frontAC: 70, intake: 150, belt: 140, engine: 200, ignition: 160, oil: 196, engSensors: 250, battery: 244, brakeMaster: 300, trans: 280, starter: 300, acComp: 200, washer: 98, horn: 70, headlight: 70, frontWheel: 215, frontBrake: 215, frontSusp: 200, cv: 230, rearWheel: 765, dash: 390, hvac: 400, pedals: 380, seat: 520, console: 520, windshield: 400, doors: 560, underbody: 520, catalyst: 430, fuelTank: 670, fuelDoor: 820, exhaust: 880, rearSensors: 950, trunk: 880 };
+const LAT = { cooling: 244, frontAC: 100, intake: 100, belt: 312, engine: 216, ignition: 210, oil: 276, engSensors: 293, battery: 97, brakeMaster: 98, trans: 148, starter: 275, acComp: 318, washer: 172, horn: 206, headlight: 80, frontWheel: 404, frontBrake: 372, frontSusp: 352, cv: 350, rearWheel: 404, dash: 140, hvac: 230, pedals: 150, seat: 140, console: 200, windshield: 200, doors: 368, underbody: 200, catalyst: 238, fuelTank: 200, fuelDoor: 24, exhaust: 262, rearSensors: 200, trunk: 200 };
+const LON = { cooling: 82, frontAC: 92, intake: 222, belt: 180, engine: 180, ignition: 168, oil: 166, engSensors: 236, battery: 142, brakeMaster: 278, trans: 262, starter: 264, acComp: 231, washer: 99, horn: 99, headlight: 70, frontWheel: 215, frontBrake: 215, frontSusp: 200, cv: 215, rearWheel: 765, dash: 430, hvac: 400, pedals: 380, seat: 520, console: 510, windshield: 400, doors: 560, underbody: 520, catalyst: 435, fuelTank: 670, fuelDoor: 820, exhaust: 870, rearSensors: 950, trunk: 880 };
+// قد ايش تقرّب الكاميرا على القطعة
+const COMP_DEEP = c => ({ engine: 200, cooling: 230, frontWheel: 260, rearWheel: 260, frontBrake: 220, fuelTank: 260, seat: 260, exhaust: 220, underbody: 400, doors: 400, windshield: 300, trunk: 260 })[c.k] || 170;
 const topXY = c => [LAT[c.k] ?? 200, LON[c.k] ?? 500];
 
 export function openGarage(api, start = null) {
@@ -81,13 +83,13 @@ export function openGarage(api, start = null) {
     K = Math.min((W * (W < 600 ? .44 : .3)) / 400, (avail * .88) / 1000);
     carEl.style.width = 400 * K + 'px'; carEl.style.height = 1000 * K + 'px';
   }
-  function camFor(cx, cy, span) {
+  function camFor(cx, cy, span, wspan = 400) {
     const W = stage.offsetWidth, H = stage.offsetHeight, open = sheet.classList.contains('open');
     const wide = W >= 900 && open; // بالشاشات العريضة اللوحة على اليمين
     const vw = wide ? W - 440 : W;
     const cover = wide ? 0 : open ? sheet.offsetHeight : (mode === 'overview' || mode === 'intro' ? sum.offsetHeight + 30 : 0);
     const vh = Math.max(120, H - cover);
-    const z = Math.min(vh * .88 / (span * K), (vw * .94) / (400 * K), 4.5);
+    const z = Math.min(vh * .88 / (span * K), (vw * .96) / (wspan * K), 6);
     return { x: vw / 2 - cx * K * z, y: vh / 2 - cy * K * z, z };
   }
   let cam = { x: 0, y: 0, z: 1 };
@@ -166,8 +168,8 @@ export function openGarage(api, start = null) {
     const pct = r.status === 'none' ? 0 : Math.max(0, Math.min(1, 1 - r.ratio)), CC = 2 * Math.PI * 26;
     const sibs = c.parts.filter(rowOf);
     return `<div class="gd">
-      <div class="gd-top"><div class="gd-art live"><svg viewBox="-72 -62 144 124" aria-hidden="true">${drawComp(c)}</svg></div>
-        <div class="gd-ttl"><small>${c.name}</small><h2>${p.name}</h2><span class="pill st-${r.status}">${api.statusLabel[r.status]}</span></div></div>
+      <div class="gd-hero live"><i class="gd-halo"></i><svg viewBox="-80 -62 160 124" aria-hidden="true">${drawComp(c)}</svg></div>
+      <div class="gd-ttl"><small>${c.name}</small><h2>${p.name}</h2><span class="pill st-${r.status}">${api.statusLabel[r.status]}</span></div>
       ${sibs.length > 1 ? `<div class="gd-sibs">${sibs.map(s => `<button class="st-${rowOf(s).status}${s === id ? ' on' : ''}" data-sib="${s}"><i></i>${rowOf(s).part.name}</button>`).join('')}</div>` : ''}
       <div class="gd-when st-${r.status}"><div class="gd-ring"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" class="rg-bg"/><circle cx="30" cy="30" r="26" class="rg-fg" style="stroke-dasharray:${CC.toFixed(1)};--off:${(CC * (1 - pct)).toFixed(1)};--full:${CC.toFixed(1)}"/></svg><span>${icon(p.icon)}</span></div>
         <div><h4>${WHEN[p.kind]}</h4><b>${api.intervalText(iv)}</b><small>${api.remainText(r)}</small></div></div>
@@ -179,6 +181,9 @@ export function openGarage(api, start = null) {
 
   // ---------------- التنقل ----------------
   function markAt(c) {
+    $$('.bk.sel').forEach(e => e.classList.remove('sel'));
+    svg.classList.toggle('focus', !!c && !!svg.querySelector(`.bk[data-k="${c?.k}"]`));
+    if (c) $$(`.bk[data-k="${c.k}"]`).forEach(e => e.classList.add('sel'));
     if (!c) { mark.classList.remove('on'); return; }
     const [x, y] = topXY(c);
     mark.style.left = x / 4 + '%'; mark.style.top = y / 10 + '%';
@@ -206,7 +211,7 @@ export function openGarage(api, start = null) {
     openSheet();
     layout();
     const c = ZONE[z].cam;
-    setTimeout(() => setCam(camFor(c[0], c[1], c[2]), 1200), 30);
+    setTimeout(() => setCam(camFor(c[0], c[1], c[2], c[3]), 1200), 30);
   }
   function goPart(id, compKey = null) {
     const r = rowOf(id); if (!r) return;
@@ -219,7 +224,7 @@ export function openGarage(api, start = null) {
     play('whoosh', .9, true); haptic('light');
     markAt(c);
     const [x, y] = topXY(c);
-    setTimeout(() => setCam(camFor(x, y, 230), 1500), 30);
+    const deep = COMP_DEEP(c); setTimeout(() => setCam(camFor(x, y, deep, deep), 1500), 30);
   }
   function back() {
     if (mode === 'part') return zone ? goZone(zone, true) : goOverview();
@@ -252,7 +257,7 @@ export function openGarage(api, start = null) {
   sheet.addEventListener('touchend', e => { if (y0 == null) return; const d = e.changedTouches[0].clientY - y0; sheet.style.transform = ''; y0 = null; if (d > 90) back(); });
   $('.gs-grip').onclick = back;
   carEl.addEventListener('transitionend', e => { if (e.propertyName === 'transform' && mode === 'overview') placeLabels(); });
-  const onResize = () => { layout(); if (mode === 'overview' || mode === 'intro') { setCam(overviewCam(), 0); placeLabels(); } else if (mode === 'zone') { const c = ZONE[zone].cam; setCam(camFor(c[0], c[1], c[2]), 0); } else if (mode === 'part' && comp) { const [x, y] = topXY(comp); setCam(camFor(x, y, 230), 0); } };
+  const onResize = () => { layout(); if (mode === 'overview' || mode === 'intro') { setCam(overviewCam(), 0); placeLabels(); } else if (mode === 'zone') { const c = ZONE[zone].cam; setCam(camFor(c[0], c[1], c[2], c[3]), 0); } else if (mode === 'part' && comp) { const [x, y] = topXY(comp); { const deep = COMP_DEEP(comp); setCam(camFor(x, y, deep, deep), 0); } } };
   addEventListener('resize', onResize);
 
   // مفصلات الأبواب
