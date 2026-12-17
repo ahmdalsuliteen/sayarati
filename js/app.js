@@ -350,10 +350,15 @@ function renderHome() {
         ${nextCheckCard()}
         <section class="block car-stage">
           <div class="block-head"><h2>${icon('car')} استعرض سيارتك</h2><span class="bh-btns"><button class="btn soft sm" data-photos>${icon('camera')} صور</button><button class="btn primary sm xp-open" data-explore>${icon('refresh')} مجسم 360</button></span></div>
-          <div class="real-mini" data-explore-area>
-            <img src="assets/real/side.jpg" alt="إلنترا 2020 من الجنب" decoding="async" fetchpriority="high">
-            ${EXTERIOR.find(v => v.id === 'side').spots.map(sp => { const st = areaStatuses(rows)[sp.area]; return `<button class="hotspot mini-spot st-${st}" data-area="${sp.area}" style="left:${sp.x}%;top:${sp.y}%" aria-label="${AREAS[sp.area].name}"><i></i><span>${icon(AREAS[sp.area].icon)}</span></button>`; }).join('')}
-            <span class="real-mini-tag">${icon('eye')} صورة حقيقية لنفس الموديل</span>
+          <div class="stage3d" data-explore-stage>
+            <div class="st-light"></div>
+            <div class="st-carbox">
+              <div class="st-floor"><i></i></div>
+              <div class="st-shadow"></div>
+              <div class="st-car" style="--hero:url('${new URL(heroSrc(), location.href).href}')"><img src="${heroSrc()}" alt="مجسم إلنترا 2020" decoding="async" fetchpriority="high"><span class="st-sweep"></span></div>
+              ${HERO_SPOTS.map((sp, i) => { const st = areaStatuses(rows)[sp.area]; return `<button class="hotspot st-spot st-${st}" data-area="${sp.area}" style="left:${sp.x}%;top:${sp.y}%;--i:${i}" aria-label="${AREAS[sp.area].name}"><i></i><span>${icon(AREAS[sp.area].icon)}</span></button>`; }).join('')}
+            </div>
+            <button class="st-cta" data-explore>${icon('refresh')}<span>افتح المجسم 360</span></button>
           </div>
           <div class="area-chips">${Object.entries(AREAS).map(([k, a], i) => {
             const st = areaStatuses(rows)[k];
@@ -1352,6 +1357,15 @@ function maybeNotify(n) {
   const names = S.rows.filter(r => r.status === 'overdue' || r.status === 'urgent').slice(0, 3).map(r => r.part.name).join('، ');
   try { new Notification('سيارتي: فيه قطع تحتاج انتباهك', { body: names, icon: 'assets/icon.svg', tag: 'sayarati' }); } catch { /* بعض الجوالات تمنعها */ }
 }
+
+// صورة المجسم في الرئيسية (بنفس لون السيارة المختار) ومواقع النقاط عليها
+const HERO_COLORS = ['1b2946', 'e8eaed', 'a7adb5', '4b5058', '0c0d10', '1d4fb8', '8f1018'];
+function heroSrc() { let c = '1b2946'; try { const v = (localStorage.getItem('carColor') || '').slice(1); if (HERO_COLORS.includes(v)) c = v; } catch { } return `assets/car/hero/${c}.webp`; }
+const HERO_SPOTS = [
+  { area: 'engine', x: 28.5, y: 30 }, { area: 'electrical', x: 21, y: 47 }, { area: 'transmission', x: 36, y: 62 },
+  { area: 'wheels', x: 49, y: 73 }, { area: 'glass', x: 46, y: 15 }, { area: 'cabin', x: 62, y: 21 },
+  { area: 'fuel', x: 84, y: 36 }, { area: 'sensors', x: 92, y: 55 }
+];
 
 // استكشاف ثلاثي الأبعاد (مجسم النترا المبني من الصور) + عارض الصور الحقيقية
 let XP = null;

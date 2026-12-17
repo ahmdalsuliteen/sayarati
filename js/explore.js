@@ -56,8 +56,8 @@ export function openExplore(api, startArea = null) {
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25;
   renderer.shadowMap.enabled = false;
   const scene = new T.Scene();
-  scene.background = new T.Color(0x0b1220);
-  scene.fog = new T.Fog(0x0b1220, 14, 32);
+  scene.background = new T.Color(0x04070e);
+  scene.fog = new T.Fog(0x04070e, 9, 24);
   const pmrem = new T.PMREMGenerator(renderer);
   scene.environment = studioEnv(renderer);
 
@@ -77,9 +77,9 @@ export function openExplore(api, startArea = null) {
   const under = new T.PointLight(0x38bdf8, 0, 6); under.position.set(0, 0.2, 0); scene.add(under);
 
   // أرضية ومنصة دوارة
-  const floor = new T.Mesh(new T.CircleGeometry(30, 64), new T.MeshStandardMaterial({ color: 0x0e1628, metalness: 0.2, roughness: 0.85 }));
+  const floor = new T.Mesh(new T.CircleGeometry(30, 64), new T.MeshStandardMaterial({ color: 0x060a13, metalness: 0.1, roughness: 0.9, envMapIntensity: 0.15 }));
   floor.rotation.x = -Math.PI / 2; floor.position.y = -0.066; floor.receiveShadow = true; scene.add(floor);
-  const plat = new T.Mesh(new T.CylinderGeometry(3.3, 3.4, 0.06, 96), new T.MeshStandardMaterial({ color: 0x16203a, metalness: 0.25, roughness: 0.7 }));
+  const plat = new T.Mesh(new T.CylinderGeometry(3.3, 3.4, 0.06, 96), new T.MeshStandardMaterial({ color: 0x070c18, metalness: 0.2, roughness: 0.6, envMapIntensity: 0.25 }));
   plat.position.y = -0.03; plat.receiveShadow = true; scene.add(plat);
   const ringMat = new T.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 });
   const ringMesh = new T.Mesh(new T.TorusGeometry(3.36, 0.012, 8, 160), ringMat); ringMesh.rotation.x = Math.PI / 2; ringMesh.position.y = 0.005; scene.add(ringMesh);

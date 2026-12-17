@@ -1201,3 +1201,53 @@ body.xp-on .scroll-bar, body.xp-on .ptr, body.xp-on .swipe-edge { display: none;
 body.calm .xp-paint { animation: none; }
 .bh-btns { display: inline-flex; gap: .4rem; flex: none; }
 .xp-credit { display: block; margin-top: .6rem; font-size: .62rem; line-height: 1.5; color: #64748b; }
+
+/* ===== v11.1: مسرح المجسم في الرئيسية ===== */
+.stage3d { position: relative; overflow: hidden; border-radius: 22px; aspect-ratio: 16 / 10.5; cursor: pointer; isolation: isolate;
+  background: radial-gradient(120% 80% at 50% 0%, #1b2a4d 0%, #0b1224 45%, #04060c 100%); box-shadow: inset 0 0 0 1px rgba(148,163,184,.12), 0 18px 40px -18px rgba(2,6,23,.7); }
+.stage3d::before { content: ''; position: absolute; inset: 0; z-index: -1; background:
+  repeating-linear-gradient(90deg, rgba(148,163,184,.05) 0 1px, transparent 1px 44px),
+  linear-gradient(180deg, transparent 55%, rgba(56,189,248,.06) 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 50%, #000 75%); mask-image: linear-gradient(180deg, transparent 50%, #000 75%); }
+.st-light { position: absolute; left: 50%; top: -30%; width: 90%; height: 105%; transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(50% 60% at 50% 30%, rgba(186,230,253,.22), rgba(56,189,248,.06) 55%, transparent 75%); filter: blur(4px); animation: stLight 6s ease-in-out infinite; }
+@keyframes stLight { 50% { opacity: .7; transform: translateX(-50%) scale(1.05); } }
+.st-floor { position: absolute; left: -2%; right: -2%; bottom: -14%; height: 42%; pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(56,189,248,.28), rgba(56,189,248,.08) 45%, transparent 70%); }
+.st-floor i { position: absolute; inset: 14% 6%; border-radius: 50%; border: 1.5px solid rgba(125,211,252,.55); box-shadow: 0 0 18px rgba(56,189,248,.55), inset 0 0 18px rgba(56,189,248,.35);
+  -webkit-mask-image: conic-gradient(from var(--a, 0deg), #000 0 25%, transparent 45% 55%, #000 75% 100%); mask-image: conic-gradient(from var(--a, 0deg), #000 0 25%, transparent 45% 55%, #000 75% 100%); animation: stRing 7s linear infinite; }
+@property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes stRing { to { --a: 360deg; } }
+.st-carbox { position: absolute; left: 3%; right: 3%; top: 10%; aspect-ratio: 1200 / 560; animation: stFloat 5s ease-in-out infinite; }
+@keyframes stFloat { 50% { transform: translateY(-1.2%); } }
+.st-car { position: absolute; inset: 0; }
+.st-car img, .st-refl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.st-car img { filter: none; }
+.st-shadow { position: absolute; left: 6%; right: 8%; bottom: 4%; height: 16%; border-radius: 50%; background: radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,.75), rgba(0,0,0,.35) 55%, transparent 72%); filter: blur(4px); }
+.st-refl { transform: scaleY(-1) translateY(-86%); opacity: .22; pointer-events: none; filter: blur(1.5px);
+  -webkit-mask-image: linear-gradient(0deg, #000 0%, transparent 30%); mask-image: linear-gradient(0deg, #000 0%, transparent 30%); }
+.st-sweep { position: absolute; inset: 0; pointer-events: none; -webkit-mask: var(--hero) center / contain no-repeat; mask: var(--hero) center / contain no-repeat; overflow: hidden; }
+.st-sweep::after { content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent); animation: stSweep 5.5s ease-in-out infinite; }
+@keyframes stSweep { 0%, 55% { left: -40%; } 85%, 100% { left: 120%; } }
+.stage3d .st-spot { position: absolute; z-index: 2; width: 34px; height: 34px; margin: -17px 0 0 -17px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center;
+  --c: #22c55e; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.22), rgba(15,23,42,.72) 60%); box-shadow: 0 0 0 1.5px var(--c), 0 0 14px color-mix(in srgb, var(--c) 70%, transparent), 0 6px 14px rgba(0,0,0,.45);
+  color: #f8fafc; animation: stSpotIn .6s calc(.35s + var(--i) * .07s) both cubic-bezier(.2,1.4,.4,1); transition: transform .25s var(--ease); }
+.stage3d .st-spot span { display: grid; place-items: center; }
+.stage3d .st-spot span svg { width: 17px; height: 17px; }
+.stage3d .st-spot i { position: absolute; inset: -5px; border-radius: 50%; border: 1.5px solid var(--c); opacity: 0; }
+.stage3d .st-spot.st-soon { --c: #f59e0b; }
+.stage3d .st-spot.st-urgent, .stage3d .st-spot.st-overdue { --c: #f43f5e; }
+.stage3d .st-spot.st-urgent i, .stage3d .st-spot.st-overdue i { animation: stPing 1.8s calc(var(--i) * .25s) ease-out infinite; }
+.stage3d .st-spot.st-none { --c: #94a3b8; }
+.stage3d .st-spot:hover, .stage3d .st-spot.hl, .stage3d .st-spot.picked { transform: scale(1.18); }
+@keyframes stSpotIn { from { opacity: 0; transform: scale(.3); } }
+@keyframes stPing { 0% { opacity: .9; transform: scale(.85); } 100% { opacity: 0; transform: scale(1.7); } }
+.st-cta { position: absolute; z-index: 3; left: 50%; bottom: 5%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: .45rem; padding: .55rem 1rem; border-radius: 99px; border: 1px solid rgba(125,211,252,.35);
+  background: linear-gradient(180deg, rgba(56,189,248,.22), rgba(14,165,233,.12)); color: #e0f2fe; font-weight: 700; font-size: .82rem; white-space: nowrap; box-shadow: 0 0 22px rgba(56,189,248,.25); }
+.st-cta svg { width: 16px; height: 16px; animation: stSpin 4s linear infinite; }
+@keyframes stSpin { to { transform: rotate(-360deg); } }
+.st-cta:active { transform: translateX(-50%) scale(.95); }
+@media (max-width: 480px) { .stage3d { aspect-ratio: 16 / 11.5; } .st-carbox { top: 9%; left: 2%; right: 2%; } .stage3d .st-spot { width: 26px; height: 26px; margin: -13px 0 0 -13px; } .stage3d .st-spot span svg { width: 13px; height: 13px; } .st-cta { font-size: .74rem; padding: .45rem .85rem; bottom: 4.5%; } }
+body.calm .st-light, body.calm .st-floor i, body.calm .st-carbox, body.calm .st-sweep::after, body.calm .st-spot i, body.calm .st-cta svg { animation: none; }
+@media (prefers-reduced-motion: reduce) { .st-light, .st-floor i, .st-carbox, .st-sweep::after, .stage3d .st-spot i, .st-cta svg { animation: none; } }
